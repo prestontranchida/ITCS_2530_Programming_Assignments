@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Plane_Tracker_Project.vcxproj" Id="d8615b20-058d-4e06-991f-0fd46b33945e" />
+</Solution>

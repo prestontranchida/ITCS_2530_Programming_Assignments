@@ -9,6 +9,15 @@
 using namespace std;
 // Week 6 - Aircraft observation category
 enum TrafficLevel { LIGHT, MODERATE, HEAVY };
+// Week 7 - Aircraft observation structure
+struct AircraftObservation
+{
+	int planes;
+	int helicopters;
+	string location;
+	double timeOutside;
+};
+
 
 //Color Function
 //If color green set changes text to green else, back to default.
@@ -84,42 +93,61 @@ int menu()
 	return option;
 }
 
-//userInput Function
-//Gets user input, planes, helicopters, location and time.
-void userInput(int& planes, int& helicopters, string& location, double& time)
+// Week 7 - Function 1 using the struct
+// Collect information and store it in the structure
+void userInput(AircraftObservation& aircraft)
 {
-	//Displays message asking for user to imput the type of plane, the number of that type, and their location.
-	cout << "Today while you were outside how many planes and helicopters did you see at your current location?" << endl;
-	cout << "Please enter the number of Planes and Helicopters you saw (Seperated by a space: Planes Helicopters):" << endl;
-	//Inputs
-	cin >> planes >> helicopters;
-	//Input Validation
-	cin.clear();
+	cout << "\nToday while you were outside, "
+		<< "how many planes and helicopters did you see?"
+		<< endl;
+
+	cout << "Enter planes and helicopters "
+		<< "(separated by a space): ";
+
+	cin >> aircraft.planes >> aircraft.helicopters;
+
+	while (cin.fail() ||
+		aircraft.planes < 0 ||
+		aircraft.helicopters < 0)
+	{
+		cin.clear();
+		cin.ignore(200, '\n');
+
+		cout << "Please enter two valid "
+			<< "nonnegative numbers: ";
+
+		cin >> aircraft.planes >> aircraft.helicopters;
+	}
+
 	cin.ignore(200, '\n');
 
-	//Formatting
-	cout << " " << endl;
+	cout << "\nPlease enter your location: ";
+	getline(cin, aircraft.location);
 
-	//Displays message asking for location and time outside.
-	cout << "Please enter your location: " << endl;
-	//Get line location input
-	getline(cin, location);
-	cout << "Please also enter how long you were outside for (in Hours: ex. 1.30): " << endl;
-	//Time input
-	cin >> time;
+	cout << "How long were you outside "
+		<< "(in hours, example 1.30)? ";
 
-	//Input Validation
-	cin.clear();
+	cin >> aircraft.timeOutside;
+
+	while (cin.fail() || aircraft.timeOutside < 0)
+	{
+		cin.clear();
+		cin.ignore(200, '\n');
+
+		cout << "Please enter a valid time: ";
+		cin >> aircraft.timeOutside;
+	}
+
 	cin.ignore(200, '\n');
 }
 
-//calculation Function
-//Calculates total aircraft.
-int calculation(int helicopters, int planes)
-{
+// Calculate total planes and helicopters
+int calculation(AircraftObservation aircraft) {
+	
 	int total;
-	//Calculates the total number of aircraft.
-	total = helicopters + planes;
+
+	total = aircraft.planes + aircraft.helicopters;
+
 	return total;
 }
 // Week 6 - Store aircraft observations in an array
@@ -156,43 +184,75 @@ int calculateObservationTotal(int observations[], int size)
 	return sum;
 }
 
-//report Function
-//Creates report to console and to report.txt file.
-void report(string name, string location, int planes, int helicopters, int total, double time, int observationTotal)
+// Week 7 - Function 2 using the struct
+// Display report and save it to a text file
+void report(string name,
+	AircraftObservation aircraft,
+	int total,
+	int observationTotal)
 {
-	//Displays the output message with information that the user input.
-	cout << "Wow " << name << " you saw " << helicopters << " helicopters and " << planes << " planes fly over you in " << location << ". In total you saw " << total << " aircraft.That's very cool!!" << endl;
-	cout << " " << endl;//Space between summary
+	cout << "\nWow " << name << "! You saw "
+		<< aircraft.helicopters << " helicopters and "
+		<< aircraft.planes << " planes in "
+		<< aircraft.location << "." << endl;
 
-	//Outputs summary to console 
-	cout << "*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*" << endl;
-	cout << setfill('.') << left << setw(35) << "User: " << right << " " << name << endl;
-	cout << setfill('.') << left << setw(35) << "Location: " << right << " " << location << endl;
-	cout << setfill('.') << left << setw(35) << "Plane Count: " << right << " " << planes << endl;
-	cout << setfill('.') << left << setw(35) << "Helicopter Count: " << right << " " << helicopters << endl;
-	cout << setfill('.') << left << setw(35) << "Total Aircraft Count: " << right << " " << total << endl;
-	// Week 6 - Display total from the array
-	cout << setfill('.') << left << setw(35) << "Observation Total: " << right << " " << observationTotal << endl;
-	cout << fixed << setprecision(2); // Sets time to display 0.00
-	cout << setfill('.') << left << setw(35) << "Time outside: " << right << " " << time << endl;
-	cout << "*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*" << endl;
+	cout << "In total, you saw "
+		<< total << " aircraft!" << endl;
 
-	
-	//Outputs summary to report.txt
+	cout << fixed << setprecision(2);
+
+	// Display report
+	cout << "\n*-*-*-*- AIRCRAFT REPORT -*-*-*-*" << endl;
+
+	cout << "User: " << name << endl;
+	cout << "Location: " << aircraft.location << endl;
+	cout << "Plane Count: " << aircraft.planes << endl;
+	cout << "Helicopter Count: "
+		<< aircraft.helicopters << endl;
+	cout << "Total Aircraft Count: " << total << endl;
+	cout << "Observation Total: "
+		<< observationTotal << endl;
+	cout << "Time Outside: "
+		<< aircraft.timeOutside << " hours" << endl;
+
+	cout << "*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*" << endl;
+
+	// Save the report
 	ofstream outData("report.txt", ios::app);
-	outData << "*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*" << endl;
-	outData << setfill('.') << left << setw(35) << "User: " << right << " " << name << endl;
-	outData << setfill('.') << left << setw(35) << "Location: " << right << " " << location << endl;
-	outData << setfill('.') << left << setw(35) << "Plane Count: " << right << " " << planes << endl;
-	outData << setfill('.') << left << setw(35) << "Helicopter Count: " << right << " " << helicopters << endl;
-	outData << setfill('.') << left << setw(35) << "Total Aircraft Count: " << right << " " << total << endl;
-	// Week 6 - Display total from the array
-	outData << setfill('.') << left << setw(35) << "Observation Total: " << right << " " << observationTotal << endl;	
-	outData << fixed << setprecision(2); // Sets time to display 0.00
-	outData << setfill('.') << left << setw(35) << "Time outside: " << right << " " << time << endl;
-	outData << "*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*" << endl;
-	outData.close();
+
+	if (outData)
+	{
+		outData << fixed << setprecision(2);
+
+		outData << "\n*-*-*- AIRCRAFT REPORT -*-*-*"
+			<< endl;
+
+		outData << "User: " << name << endl;
+		outData << "Location: " << aircraft.location << endl;
+		outData << "Plane Count: "
+			<< aircraft.planes << endl;
+		outData << "Helicopter Count: "
+			<< aircraft.helicopters << endl;
+		outData << "Total Aircraft Count: "
+			<< total << endl;
+		outData << "Observation Total: "
+			<< observationTotal << endl;
+		outData << "Time Outside: "
+			<< aircraft.timeOutside << " hours"
+			<< endl;
+
+		outData << "*-*-*-*-*-*-*-*-*-*-*-*-*" << endl;
+
+		outData.close();
+
+		cout << "\nReport saved to report.txt" << endl;
+	}
+	else
+	{
+		cout << "Unable to save report." << endl;
+	}
 }
+
 
 //main Function
 int main()
@@ -201,6 +261,11 @@ int main()
 	string location, name;
 	int helicopters, planes, total, option;
 	double time;
+
+	// Week 7 - Local variable of the struct type
+	AircraftObservation aircraft;
+
+
 	// Week 6 - Store three aircraft observations
 	int observations[3] = { 0, 0, 0 };
 
@@ -216,12 +281,12 @@ int main()
 		//Uses each case depending on the users input.
 		switch (option)
 		{
-		case 1: { // Create new report
-			// Call userInput Function
-			userInput(planes, helicopters, location, time);
+		case 1: {// Week 7 - Collect data using struct
+			userInput(aircraft);
 
-			// Call calculation Function
-			total = calculation(helicopters, planes);
+			// Calculate total aircraft
+			total = calculation(aircraft);
+
 
 			// Week 6 - Fill the aircraft observations array
 			collectObservations(observations, 3);
@@ -233,15 +298,28 @@ int main()
 				<< observationTotal << endl;
 
 
-			// Call report Function
-			report(name, location, planes, helicopters, total, time, observationTotal);
+			// Week 7 - Report uses struct
+			report(name, aircraft, total, observationTotal);
 
-			//compound conditionals
-			//If user inputs time greater than or equal to 1.30(hrs) and total (aircraft) greater than or eqal to 15, output thats alot message, else wow you saw a lot in a short time message.
-			if (time >= 1.30 && total >= 15)
-				cout << "Wow you were  outside for " << time << " hours and saw " << total << " Planes and helicopters. Thats alot!!" << endl;
+			// Original compound conditional
+			if (aircraft.timeOutside >= 1.30 &&
+				total >= 15)
+			{
+				cout << "Wow! You were outside for "
+					<< aircraft.timeOutside
+					<< " hours and saw "
+					<< total
+					<< " planes and helicopters."
+					<< endl;
+			}
 			else
-				cout << "Nice you saw a few planes and helicopters in a short ammount of time." << endl;
+			{
+				cout << "Nice! You saw a few planes "
+					<< "and helicopters during your "
+					<< "observation."
+					<< endl;
+			}
+
 			//If there are less helicopters than planes or more than 15 total aircraft output heavy traffic message else output light message.
 			// Week 6 - Use enum to determine aircraft traffic
 			TrafficLevel traffic;
